@@ -199,7 +199,7 @@ func page(gitArgs []string, r *renderer) int {
 
 func (r *renderer) draw(src io.Reader, dst io.Writer) {
 	w := bufio.NewWriter(dst)
-	defer w.Flush()
+	defer func() { _ = w.Flush() }()
 	for _, line := range r.render(src) {
 		if _, err := w.WriteString(line + "\n"); err != nil {
 			return
@@ -220,7 +220,7 @@ func (r *renderer) render(src io.Reader) []string {
 // ansi matches SGR escape sequences. git runs with --color=always on a TTY,
 // so its graph arrives pre-coloured; gg strips that and paints every line
 // itself, otherwise graph() would re-wrap git's ESC bytes and corrupt them.
-var ansi = regexp.MustCompile("\\x1b\\[[0-9;]*m")
+var ansi = regexp.MustCompile(`\x1b\[[0-9;]*m`)
 
 // line turns one git line into a gg line:
 //

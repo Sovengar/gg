@@ -257,13 +257,13 @@ func uncommitOne(arg string) int {
 		ui.Errf("gg uncommit: cannot write a patch")
 		return 1
 	}
-	defer os.Remove(file.Name())
+	defer func() { _ = os.Remove(file.Name()) }()
 	if _, err := file.WriteString(patch + "\n"); err != nil {
-		file.Close()
+		_ = file.Close()
 		ui.Errf("gg uncommit: cannot write a patch")
 		return 1
 	}
-	file.Close()
+	_ = file.Close()
 
 	if rc := gitx.Run("rebase", "--onto", sha+"^", sha); rc != 0 {
 		keepPatch(patch, file.Name())

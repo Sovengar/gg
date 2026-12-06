@@ -1,3 +1,7 @@
 # built binary
 /gg
 gg.exe
+
+# make build output and the local coverage profile
+/bin/
+coverage.out

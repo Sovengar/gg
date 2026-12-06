@@ -256,9 +256,9 @@ func TestTrimClearsRedoOutsideTheNewChain(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	setRef(oplogRef, newest)
-	setRef(curRef, newest)
-	setRef(redoRef, redo)
+	_ = setRef(oplogRef, newest)
+	_ = setRef(curRef, newest)
+	_ = setRef(redoRef, redo)
 	trim()
 
 	if _, ok := getRef(redoRef); ok {

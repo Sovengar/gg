@@ -51,8 +51,8 @@ func Record(verb string) {
 		ui.Errf("gg: oplog: %v", err)
 		return
 	}
-	setRef(oplogRef, sha)
-	setRef(curRef, sha)
+	_ = setRef(oplogRef, sha)
+	_ = setRef(curRef, sha)
 	clearRef(redoRef)
 	trim()
 }
@@ -128,8 +128,8 @@ func Undo(n int, force ...bool) int {
 			ui.Errf("gg: oplog: %v", err)
 			return 1
 		}
-		setRef(oplogRef, sha)
-		setRef(curRef, sha)
+		_ = setRef(oplogRef, sha)
+		_ = setRef(curRef, sha)
 		cur = sha
 	}
 
@@ -156,9 +156,9 @@ func Undo(n int, force ...bool) int {
 	if rc := restore(target, cur); rc != 0 {
 		return rc
 	}
-	setRef(curRef, target)
+	_ = setRef(curRef, target)
 	if tip, ok := getRef(oplogRef); ok {
-		setRef(redoRef, tip)
+		_ = setRef(redoRef, tip)
 	} else {
 		clearRef(redoRef)
 	}
@@ -208,13 +208,13 @@ func Redo() int {
 			return 1
 		}
 		from = edit
-		setRef(oplogRef, restoreSha)
+		_ = setRef(oplogRef, restoreSha)
 	}
 
 	if rc := restore(restoreSha, from); rc != 0 {
 		return rc
 	}
-	setRef(curRef, restoreSha)
+	_ = setRef(curRef, restoreSha)
 	clearRef(redoRef)
 	return 0
 }
@@ -248,7 +248,7 @@ func restore(sha, from string) int {
 	} else if rc := gitx.Run("read-tree", "--empty"); rc != 0 {
 		return rc
 	}
-	setRef(curRef, sha)
+	_ = setRef(curRef, sha)
 	return 0
 }
 
@@ -445,7 +445,7 @@ func snapshotTree() (string, error) {
 	}
 	index := filepath.Join(gitDir, fmt.Sprintf("gg-tmp-index-%d-%d", os.Getpid(), tempSeq.Add(1)))
 	_ = os.Remove(index)
-	defer os.Remove(index)
+	defer func() { _ = os.Remove(index) }()
 
 	env := []string{"GIT_INDEX_FILE=" + index}
 	base, ok := gitx.Head()
@@ -618,8 +618,8 @@ func trim() {
 			newest = sha
 		}
 	}
-	setRef(oplogRef, newest)
-	setRef(curRef, newest)
+	_ = setRef(oplogRef, newest)
+	_ = setRef(curRef, newest)
 	if redo, ok := getRef(redoRef); ok && !isAncestor(redo, newest) {
 		clearRef(redoRef)
 	}
